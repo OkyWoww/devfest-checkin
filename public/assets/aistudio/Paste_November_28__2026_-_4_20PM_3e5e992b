@@ -1,0 +1,1085 @@
+Saya telah menyusun dan menyimpan Boilerplate Frontend (React + TypeScript + Tailwind CSS) lengkap ke dalam dokumen proyek: 📄 Frontend React-Tailwind Boilerplate — DevFest GDG Bogor Check-In (tersedia langsung di Canvas / DataStore).
+
+🛠️ Ringkasan Arsitektur & Isi Boilerplate:
+Tech Stack & Konfigurasi:
+
+Framework: React 18 + Vite + TypeScript.
+Styling: Tailwind CSS dengan kustomisasi token warna tema GDG DevFest Terminal (#101411 dark surface, #00E676 DevFest green, #4285F4 blue, font Syne & JetBrains Mono).
+Icons: lucide-react.
+State Management & Offline Capability (src/store/useCheckInStore.ts):
+
+Menggunakan Zustand untuk manajemen state reaktif instan.
+Fungsi pencarian instan & pemindaian (checkInByQuery), penanganan duplikasi check-in beserta timestamp.
+Toggle status pengambilan bingkisan/merchandise (toggleSwagClaim).
+Registrasi Walk-In instan dengan generate ID format DFBGR-WI-XXXX.
+Toggle mode ONLINE / OFFLINE.
+Struktur Komponen & Layar:
+
+Header.tsx & BottomNav.tsx: Shell aplikasi dengan status koneksi real-time dan 4 tab menu navigasi.
+ScanPage.tsx: Mock viewfinder kamera dengan frame laser pemindai, toggle flash/kamera, pencarian cepat, serta kartu verifikasi peserta & switch swag.
+ParticipantsPage.tsx: Filter tab (Semua, Hadir, Belum Hadir), list kartu peserta, status kehadiran dengan timestamp, dan checkbox swag instan.
+WalkInPage.tsx: Formulir pendaftaran cepat on-site (nama, email, institusi, ukuran kaus S/M/L/XL/XXL, toggle auto-checkin) dan kartu preview QR tiket digital.
+DashboardPage.tsx: 4 kartu KPI telemetri, grafik batang kedatangan per jam, dan tombol aksi ekspor/impor CSV.
+Instruksi Eksekusi:
+
+Langkah cepat setup npm create vite@latest, instalasi dependensi, hingga perintah npm run dev.
+Semua kode sudah siap pakai (ready to copy-paste) dan diselaraskan persis dengan PRD serta dokumen Handoff sebelumnya.
+
+Buatkan mock API / backend handler (Express / Node.js)
+Saya telah menyusun dan menyimpan Mock API & Backend Server (Node.js + Express + TypeScript) lengkap untuk Sistem Check-In DevFest GDG Bogor ke dalam dokumen proyek: 📄 Backend Express/Node.js Mock API — DevFest GDG Bogor Check-In (tersimpan di FileSystem / Canvas).
+
+🚀 Ringkasan Arsitektur & Spesifikasi Backend:
+Tech Stack & Konfigurasi:
+
+Runtime: Node.js (v18+) + Express.js + TypeScript (tsx untuk hot-reload dev mode).
+Konektivitas: CORS terkonfigurasi ke frontend (http://localhost:5173), JSON body parser (10MB untuk bulk upload).
+Keamanan & Logging: Middleware requestLogger dengan tracking durasi respons dan errorHandler tersentralisasi.
+Database In-Memory (src/db/memoryDb.ts):
+
+Menggunakan in-memory state yang telah terisi data peserta awal (seed data) sesuai spesifikasi Handoff dan UI mockup (Bagas Pratama, Nadia Kusuma [GDE], Rizky Ramadhan [Walk-In], Citra Lestari, Dimas Wijaya, Eko Santoso).
+Dilengkapi fungsi pencarian multi-field (nama, email, ID tiket, QR payload) dan bulk-insert.
+Routing & Endpoint Handlers (src/routes/):
+
+auth.routes.ts (POST /api/v1/auth/login): Verifikasi PIN/email panitia untuk otentikasi sesi meja registrasi.
+participants.routes.ts:
+GET /api/v1/participants: Query list peserta dengan paginasi, pencarian debounced, dan filter status (all, attended, not_attended).
+POST /api/v1/participants/check-in: Validasi instan scan QR, deteksi duplikasi kehadiran (duplicate check-in 409 status), serta pencatatan stempel waktu (WIB) & petugas gate.
+PATCH /api/v1/participants/swag-toggle: Toggle mandiri klaim bingkisan/kaus merchandise.
+POST /api/v1/participants/walk-in: Penerbitan ID otomatis DFBGR-WI-XXXX untuk pendaftaran on-site.
+dashboard.routes.ts (GET /api/v1/dashboard/metrics): Telemetri metrik real-time (target kapasitas 450, total hadir, % kehadiran, distribusi kedatangan per jam, dan breakdown peran).
+sync.routes.ts (POST /api/v1/sync/batch): Pemrosesan batch transaksi antrean offline dari IndexedDB lokal panitia saat koneksi internet venue pulih.
+export.routes.ts:
+GET /api/v1/export/report: Menghasilkan dan mengunduh berkas .csv rekap kehadiran langsung.
+POST /api/v1/export/import-master: Unggah massal data peserta awal dari berkas CSV master.
+Instruksi Pengujian & Integrasi:
+
+Panduan instan langkah demi langkah mulai dari inisialisasi, pemasangan paket, menjalankan server (npm run dev pada port 4000), hingga contoh snippet integrasi ke useCheckInStore.ts di Frontend React.
+gemini bantu saya tempel kan kode UI sesuai desain Stitch, silakan tempelkan kode Frontend React-Tailwind Boilerplate
+Halo! Seluruh kode Frontend React-Tailwind Boilerplate yang selaras 100% dengan desain sistem terminal Stitch (GDG DevFest Terminal) telah saya susun rapi di bawah ini sehingga Anda dapat langsung menyalin (copy-paste) ke dalam proyek Vite/React Anda.
+
+1. tailwind.config.js
+Konfigurasi palet warna tema gelap, font Google (Syne, JetBrains Mono, Plus Jakarta Sans), dan token desain:
+
+/** @type {import('tailwindcss').Config} */
+export default {
+  content: [
+    "./index.html",
+    "./src/**/*.{js,ts,jsx,tsx}",
+  ],
+  theme: {
+    extend: {
+      colors: {
+        surface: {
+          DEFAULT: '#101411',
+          dim: '#0b0f0c',
+          container: '#181d19',
+          'container-high': '#222823',
+          border: '#2d352f',
+        },
+        devfest: {
+          green: '#00e676',
+          'green-dark': '#0f9d58',
+          blue: '#4285f4',
+          amber: '#ffb300',
+          red: '#ff5252',
+        },
+      },
+      fontFamily: {
+        display: ['Syne', 'sans-serif'],
+        mono: ['JetBrains Mono', 'monospace'],
+        sans: ['Plus Jakarta Sans', 'Inter', 'sans-serif'],
+      },
+    },
+  },
+  plugins: [],
+}
+2. index.html
+Memuat Google Web Fonts yang digunakan pada desain layar:
+
+<!doctype html>
+<html lang="id">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+    <title>DevFest Bogor — Check-In Terminal</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;700&family=Plus+Jakarta+Sans:wght@400;500;600;700&family=Syne:wght@700;800&display=swap" rel="stylesheet">
+  </head>
+  <body class="bg-surface text-slate-100 font-sans antialiased selection:bg-devfest-green selection:text-black">
+    <div id="root"></div>
+    <script type="module" src="/src/main.tsx"></script>
+  </body>
+</html>
+3. Model Tipe Data & Zustand Store (src/store/useCheckInStore.ts)
+Manajemen state reaktif untuk pencarian instan, validasi tiket QR, offline toggle, dan pelacakan merchandise:
+
+import { create } from 'zustand';
+
+export type ParticipantRole = 'Attendee' | 'Speaker' | 'Organizer' | 'Volunteer' | 'Walk-In';
+export type TShirtSize = 'S' | 'M' | 'L' | 'XL' | 'XXL';
+export type ActiveTab = 'scan' | 'participants' | 'walkin' | 'dashboard';
+
+export interface Participant {
+  id: string;
+  qr_code_data: string;
+  full_name: string;
+  email: string;
+  institution?: string;
+  role: ParticipantRole;
+  tshirt_size?: TShirtSize;
+  is_checked_in: boolean;
+  checked_in_at?: string;
+  is_swag_claimed: boolean;
+}
+
+const INITIAL_PARTICIPANTS: Participant[] = [
+  {
+    id: 'DFBGR-2024-001',
+    qr_code_data: 'DFBGR-2024-001',
+    full_name: 'Bagas Pratama',
+    email: 'bagas.p@ipb.ac.id',
+    institution: 'Institut Teknologi Bogor',
+    role: 'Attendee',
+    tshirt_size: 'L',
+    is_checked_in: true,
+    checked_in_at: '08:42 WIB',
+    is_swag_claimed: true,
+  },
+  {
+    id: 'DFBGR-2024-002',
+    qr_code_data: 'DFBGR-2024-002',
+    full_name: 'Nadia Kusuma',
+    email: 'nadia.k@expert.dev',
+    institution: 'Google Developer Expert',
+    role: 'Speaker',
+    tshirt_size: 'M',
+    is_checked_in: true,
+    checked_in_at: '08:15 WIB',
+    is_swag_claimed: true,
+  },
+  {
+    id: 'DFBGR-2024-003',
+    qr_code_data: 'DFBGR-2024-003',
+    full_name: 'Rizky Ramadhan',
+    email: 'rizky.dev@gmail.com',
+    institution: 'Freelance Android Dev',
+    role: 'Walk-In',
+    tshirt_size: 'L',
+    is_checked_in: true,
+    checked_in_at: '09:05 WIB',
+    is_swag_claimed: false,
+  },
+  {
+    id: 'DFBGR-2024-004',
+    qr_code_data: 'DFBGR-2024-004',
+    full_name: 'Citra Lestari',
+    email: 'citra.l@pakuan.ac.id',
+    institution: 'Universitas Pakuan',
+    role: 'Attendee',
+    tshirt_size: 'S',
+    is_checked_in: false,
+    is_swag_claimed: false,
+  },
+  {
+    id: 'DFBGR-2024-005',
+    qr_code_data: 'DFBGR-2024-005',
+    full_name: 'Dimas Wijaya',
+    email: 'dimas@gdgbogor.org',
+    institution: 'GDG Bogor Core Team',
+    role: 'Organizer',
+    tshirt_size: 'XL',
+    is_checked_in: true,
+    checked_in_at: '07:30 WIB',
+    is_swag_claimed: true,
+  },
+  {
+    id: 'DFBGR-2024-006',
+    qr_code_data: 'DFBGR-2024-006',
+    full_name: 'Eko Santoso',
+    email: 'eko.santoso@startup.id',
+    institution: 'Cloud Architect',
+    role: 'Speaker',
+    tshirt_size: 'L',
+    is_checked_in: false,
+    is_swag_claimed: false,
+  }
+];
+
+interface CheckInState {
+  participants: Participant[];
+  activeTab: ActiveTab;
+  isOnline: boolean;
+  lastScannedResult: {
+    participant: Participant;
+    isDuplicate: boolean;
+  } | null;
+  setActiveTab: (tab: ActiveTab) => void;
+  toggleOnlineMode: () => void;
+  checkInByQuery: (query: string) => { success: boolean; message: string; participant?: Participant };
+  toggleSwagClaim: (id: string) => void;
+  addWalkInParticipant: (data: {
+    full_name: string;
+    email: string;
+    institution?: string;
+    tshirt_size: TShirtSize;
+    auto_checkin: boolean;
+  }) => Participant;
+}
+
+export const useCheckInStore = create<CheckInState>((set, get) => ({
+  participants: INITIAL_PARTICIPANTS,
+  activeTab: 'scan',
+  isOnline: true,
+  lastScannedResult: {
+    participant: INITIAL_PARTICIPANTS[0],
+    isDuplicate: false,
+  },
+
+  setActiveTab: (tab) => set({ activeTab: tab }),
+  toggleOnlineMode: () => set((state) => ({ isOnline: !state.isOnline })),
+
+  checkInByQuery: (query) => {
+    const cleanQuery = query.trim().toLowerCase();
+    const { participants } = get();
+    const found = participants.find(
+      (p) =>
+        p.id.toLowerCase() === cleanQuery ||
+        p.qr_code_data.toLowerCase() === cleanQuery ||
+        p.email.toLowerCase() === cleanQuery ||
+        p.full_name.toLowerCase().includes(cleanQuery)
+    );
+
+    if (!found) {
+      return { success: false, message: 'Tiket/peserta tidak ditemukan!' };
+    }
+
+    const nowStr = new Date().toLocaleTimeString('id-ID', { hour: '2-digit', minute: '2-digit' }) + ' WIB';
+
+    if (found.is_checked_in) {
+      set({ lastScannedResult: { participant: found, isDuplicate: true } });
+      return {
+        success: false,
+        message: `Tiket sudah check-in pada ${found.checked_in_at}`,
+        participant: found,
+      };
+    }
+
+    const updatedParticipant = { ...found, is_checked_in: true, checked_in_at: nowStr };
+    set({
+      participants: participants.map((p) => (p.id === found.id ? updatedParticipant : p)),
+      lastScannedResult: { participant: updatedParticipant, isDuplicate: false }
+    });
+
+    return { success: true, message: 'Check-in berhasil!', participant: updatedParticipant };
+  },
+
+  toggleSwagClaim: (id) => {
+    set((state) => ({
+      participants: state.participants.map((p) =>
+        p.id === id ? { ...p, is_swag_claimed: !p.is_swag_claimed } : p
+      ),
+      lastScannedResult:
+        state.lastScannedResult?.participant.id === id
+          ? {
+              ...state.lastScannedResult,
+              participant: {
+                ...state.lastScannedResult.participant,
+                is_swag_claimed: !state.lastScannedResult.participant.is_swag_claimed,
+              },
+            }
+          : state.lastScannedResult,
+    }));
+  },
+
+  addWalkInParticipant: (data) => {
+    const randomSuffix = Math.floor(1000 + Math.random() * 9000);
+    const newId = `DFBGR-WI-${randomSuffix}`;
+    const nowStr = new Date().toLocaleTimeString('id-ID', { hour: '2-digit', minute: '2-digit' }) + ' WIB';
+
+    const newParticipant: Participant = {
+      id: newId,
+      qr_code_data: newId,
+      full_name: data.full_name,
+      email: data.email,
+      institution: data.institution || 'Komunitas / On-Site',
+      role: 'Walk-In',
+      tshirt_size: data.tshirt_size,
+      is_checked_in: data.auto_checkin,
+      checked_in_at: data.auto_checkin ? nowStr : undefined,
+      is_swag_claimed: data.auto_checkin,
+    };
+
+    set((state) => ({
+      participants: [newParticipant, ...state.participants],
+      lastScannedResult: { participant: newParticipant, isDuplicate: false },
+    }));
+
+    return newParticipant;
+  },
+}));
+4. Shell Navigation: Header.tsx & BottomNav.tsx
+src/components/common/Header.tsx:
+
+import React from 'react';
+import { useCheckInStore } from '../../store/useCheckInStore';
+import { Terminal, WifiOff } from 'lucide-react';
+
+export const Header: React.FC<{ subtitle: string }> = ({ subtitle }) => {
+  const { isOnline, toggleOnlineMode } = useCheckInStore();
+
+  return (
+    <header className="sticky top-0 z-30 bg-surface/90 backdrop-blur-md border-b border-surface-border px-4 py-3 flex items-center justify-between">
+      <div className="flex items-center gap-3">
+        <div className="w-9 h-9 rounded-lg bg-surface-container-high border border-surface-border flex items-center justify-center p-1.5 shadow-inner">
+          <Terminal className="w-5 h-5 text-devfest-green" />
+        </div>
+        <div>
+          <h1 className="font-display font-extrabold text-base tracking-tight text-white leading-none">
+            DevFest Bogor
+          </h1>
+          <span className="font-mono text-[10px] text-devfest-green uppercase tracking-widest block mt-0.5">
+            {subtitle}
+          </span>
+        </div>
+      </div>
+
+      <div className="flex items-center gap-2">
+        <button
+          onClick={toggleOnlineMode}
+          className={`flex items-center gap-1.5 px-2.5 py-1 rounded-full text-xs font-mono transition-colors border ${
+            isOnline
+              ? 'bg-devfest-green/10 text-devfest-green border-devfest-green/30'
+              : 'bg-devfest-amber/10 text-devfest-amber border-devfest-amber/30'
+          }`}
+        >
+          {isOnline ? (
+            <>
+              <span className="w-2 h-2 rounded-full bg-devfest-green animate-pulse" />
+              <span>ONLINE</span>
+            </>
+          ) : (
+            <>
+              <WifiOff className="w-3 h-3" />
+              <span>OFFLINE</span>
+            </>
+          )}
+        </button>
+
+        <div className="w-8 h-8 rounded-full bg-surface-container-high border border-surface-border flex items-center justify-center text-xs font-mono font-bold text-devfest-green">
+          GDG
+        </div>
+      </div>
+    </header>
+  );
+};
+src/components/common/BottomNav.tsx:
+
+import React from 'react';
+import { useCheckInStore, ActiveTab } from '../../store/useCheckInStore';
+import { QrCode, Users, UserPlus, BarChart3 } from 'lucide-react';
+
+export const BottomNav: React.FC = () => {
+  const { activeTab, setActiveTab } = useCheckInStore();
+
+  const navItems: { id: ActiveTab; label: string; icon: React.ReactNode }[] = [
+    { id: 'scan', label: 'Scan QR', icon: <QrCode className="w-5 h-5" /> },
+    { id: 'participants', label: 'Peserta', icon: <Users className="w-5 h-5" /> },
+    { id: 'walkin', label: 'Walk-In', icon: <UserPlus className="w-5 h-5" /> },
+    { id: 'dashboard', label: 'Dasbor', icon: <BarChart3 className="w-5 h-5" /> },
+  ];
+
+  return (
+    <nav className="fixed bottom-0 left-0 right-0 z-30 max-w-md mx-auto bg-surface-container/95 backdrop-blur-lg border-t border-surface-border px-3 py-2 flex items-center justify-around">
+      {navItems.map((item) => {
+        const isActive = activeTab === item.id;
+        return (
+          <button
+            key={item.id}
+            onClick={() => setActiveTab(item.id)}
+            className={`flex flex-col items-center gap-1 py-1 px-3 rounded-lg transition-all ${
+              isActive ? 'text-devfest-green font-bold' : 'text-slate-400 hover:text-slate-200'
+            }`}
+          >
+            <div className={`p-1 rounded-md transition-all ${isActive ? 'bg-devfest-green/15 scale-105' : ''}`}>
+              {item.icon}
+            </div>
+            <span className="text-[11px] font-mono tracking-tight">{item.label}</span>
+          </button>
+        );
+      })}
+    </nav>
+  );
+};
+5. Komponen Layar Utama
+Layar 1: src/pages/ScanPage.tsx (Scan QR & Hasil Verifikasi)
+import React, { useState } from 'react';
+import { useCheckInStore } from '../store/useCheckInStore';
+import { Header } from '../components/common/Header';
+import { Search, Flashlight, Camera, CheckCircle2, AlertTriangle, Gift } from 'lucide-react';
+
+export const ScanPage: React.FC = () => {
+  const { lastScannedResult, checkInByQuery, toggleSwagClaim, setActiveTab } = useCheckInStore();
+  const [searchQuery, setSearchQuery] = useState('');
+  const [flashActive, setFlashActive] = useState(false);
+  const [toastMessage, setToastMessage] = useState<string | null>(null);
+
+  const handleManualSearch = (e: React.FormEvent) => {
+    e.preventDefault();
+    if (!searchQuery.trim()) return;
+    const res = checkInByQuery(searchQuery);
+    setToastMessage(res.message);
+    setTimeout(() => setToastMessage(null), 3000);
+    setSearchQuery('');
+  };
+
+  const participant = lastScannedResult?.participant;
+  const isDuplicate = lastScannedResult?.isDuplicate;
+
+  return (
+    <div className="pb-24">
+      <Header subtitle="SCAN QR" />
+
+      <main className="p-4 space-y-4">
+        {/* Status Mode */}
+        <div className="bg-surface-container border border-surface-border rounded-lg p-2.5 flex items-center justify-between text-xs font-mono">
+          <div className="flex items-center gap-2 text-devfest-green">
+            <span className="w-2 h-2 rounded-full bg-devfest-green animate-ping" />
+            <span>ONLINE • TERSINKRONISASI</span>
+          </div>
+          <span className="text-slate-400 text-[11px]">READY FOR SCAN</span>
+        </div>
+
+        {/* Quick Search */}
+        <form onSubmit={handleManualSearch} className="relative">
+          <Search className="w-4 h-4 text-slate-400 absolute left-3.5 top-1/2 -translate-y-1/2" />
+          <input
+            type="text"
+            value={searchQuery}
+            onChange={(e) => setSearchQuery(e.target.value)}
+            placeholder="Cari nama, email, atau ID tiket..."
+            className="w-full bg-surface-container border border-surface-border rounded-xl pl-10 pr-4 py-3 text-sm text-white placeholder:text-slate-500 font-mono focus:outline-none focus:border-devfest-green transition-colors"
+          />
+        </form>
+
+        {/* Camera Viewfinder */}
+        <div className="relative rounded-2xl overflow-hidden aspect-[4/3] bg-surface-container-high border border-surface-border flex items-center justify-center">
+          <div className="absolute inset-0 bg-[linear-gradient(to_right,#2d352f15_1px,transparent_1px),linear-gradient(to_bottom,#2d352f15_1px,transparent_1px)] bg-[size:16px_16px]" />
+          
+          <div className="relative z-10 w-44 h-44 border-2 border-devfest-green/80 rounded-xl flex items-center justify-center">
+            <div className="absolute -top-3 left-1/2 -translate-x-1/2 bg-surface px-2 text-[10px] font-mono text-devfest-green uppercase tracking-widest border border-devfest-green/40 rounded">
+              ARAHKAN KE QR
+            </div>
+            <div className="w-full h-0.5 bg-devfest-green shadow-[0_0_8px_#00e676] animate-pulse" />
+          </div>
+
+          <div className="absolute bottom-3 left-0 right-0 px-4 flex justify-between z-10">
+            <button
+              type="button"
+              onClick={() => setFlashActive(!flashActive)}
+              className={`flex items-center gap-1.5 px-3 py-1.5 rounded-full text-xs font-mono border backdrop-blur-md transition-all ${
+                flashActive
+                  ? 'bg-devfest-amber text-black border-devfest-amber'
+                  : 'bg-black/60 text-slate-300 border-white/10'
+              }`}
+            >
+              <Flashlight className="w-3.5 h-3.5" />
+              <span>{flashActive ? 'FLASH ON' : 'FLASH'}</span>
+            </button>
+
+            <button
+              type="button"
+              className="flex items-center gap-1.5 px-3 py-1.5 rounded-full text-xs font-mono bg-black/60 text-slate-300 border border-white/10 backdrop-blur-md"
+            >
+              <Camera className="w-3.5 h-3.5" />
+              <span>KAMERA</span>
+            </button>
+          </div>
+        </div>
+
+        {toastMessage && (
+          <div className="p-3 bg-surface-container-high border border-devfest-green/40 rounded-xl text-xs font-mono text-devfest-green flex items-center gap-2">
+            <CheckCircle2 className="w-4 h-4 flex-shrink-0" />
+            <span>{toastMessage}</span>
+          </div>
+        )}
+
+        {/* Verification Result Card */}
+        {participant ? (
+          <div
+            className={`border rounded-xl p-4 transition-all ${
+              isDuplicate
+                ? 'bg-surface-container border-devfest-amber/60'
+                : 'bg-surface-container border-devfest-green/60'
+            }`}
+          >
+            <div className="flex items-center justify-between mb-3">
+              <span
+                className={`inline-flex items-center gap-1 px-2.5 py-0.5 rounded text-[11px] font-mono uppercase ${
+                  isDuplicate
+                    ? 'bg-devfest-amber/15 text-devfest-amber'
+                    : 'bg-devfest-green/15 text-devfest-green'
+                }`}
+              >
+                {isDuplicate ? (
+                  <>
+                    <AlertTriangle className="w-3 h-3" /> SUDAH CHECK-IN ({participant.checked_in_at})
+                  </>
+                ) : (
+                  <>
+                    <CheckCircle2 className="w-3 h-3" /> CHECK-IN BERHASIL • {participant.checked_in_at}
+                  </>
+                )}
+              </span>
+              <span className="font-mono text-xs text-devfest-blue font-bold px-2 py-0.5 rounded bg-devfest-blue/10 border border-devfest-blue/20">
+                {participant.role}
+              </span>
+            </div>
+
+            <div className="flex items-start justify-between">
+              <div>
+                <h3 className="font-display font-bold text-lg text-white">{participant.full_name}</h3>
+                <p className="text-xs text-slate-400 font-sans mt-0.5">{participant.institution || 'Umum'}</p>
+                <p className="text-[11px] font-mono text-slate-500 mt-1">{participant.id}</p>
+              </div>
+              <div className="text-right">
+                <span className="text-[10px] font-mono text-slate-400 block">KAUS</span>
+                <span className="font-mono font-bold text-devfest-green text-base">
+                  {participant.tshirt_size || '-'}
+                </span>
+              </div>
+            </div>
+
+            {/* Toggle Swag Claim */}
+            <div className="mt-4 pt-3 border-t border-surface-border flex items-center justify-between">
+              <div className="flex items-center gap-2 text-xs font-mono text-slate-300">
+                <Gift className="w-4 h-4 text-devfest-green" />
+                <span>Swag Kit Diambil</span>
+              </div>
+              <button
+                type="button"
+                onClick={() => toggleSwagClaim(participant.id)}
+                className={`w-12 h-6 rounded-full transition-colors relative p-0.5 ${
+                  participant.is_swag_claimed ? 'bg-devfest-green' : 'bg-surface-border'
+                }`}
+              >
+                <span
+                  className={`block w-5 h-5 rounded-full bg-white transition-transform ${
+                    participant.is_swag_claimed ? 'translate-x-6' : 'translate-x-0'
+                  }`}
+                />
+              </button>
+            </div>
+          </div>
+        ) : (
+          <div className="text-center p-6 border border-dashed border-surface-border rounded-xl">
+            <p className="text-xs font-mono text-slate-400">Belum ada scan. Arahkan kamera atau gunakan pencarian manual.</p>
+            <button
+              onClick={() => setActiveTab('walkin')}
+              className="mt-3 text-xs font-mono text-devfest-green underline"
+            >
+              + Buka Registrasi Walk-In
+            </button>
+          </div>
+        )}
+      </main>
+    </div>
+  );
+};
+Layar 2: src/pages/ParticipantsPage.tsx (Daftar Peserta & Audit Swag)
+import React, { useState } from 'react';
+import { useCheckInStore } from '../store/useCheckInStore';
+import { Header } from '../components/common/Header';
+import { Search, CheckCircle, Clock } from 'lucide-react';
+
+export const ParticipantsPage: React.FC = () => {
+  const { participants, toggleSwagClaim } = useCheckInStore();
+  const [search, setSearch] = useState('');
+  const [filter, setFilter] = useState<'all' | 'attended' | 'not_attended'>('all');
+
+  const filtered = participants.filter((p) => {
+    const matchesSearch =
+      p.full_name.toLowerCase().includes(search.toLowerCase()) ||
+      p.email.toLowerCase().includes(search.toLowerCase()) ||
+      p.id.toLowerCase().includes(search.toLowerCase());
+
+    if (!matchesSearch) return false;
+    if (filter === 'attended') return p.is_checked_in;
+    if (filter === 'not_attended') return !p.is_checked_in;
+    return true;
+  });
+
+  const total = participants.length;
+  const attendedCount = participants.filter((p) => p.is_checked_in).length;
+  const notAttendedCount = total - attendedCount;
+
+  return (
+    <div className="pb-24">
+      <Header subtitle="DAFTAR PESERTA" />
+
+      <main className="p-4 space-y-3">
+        <div className="relative">
+          <Search className="w-4 h-4 text-slate-400 absolute left-3.5 top-1/2 -translate-y-1/2" />
+          <input
+            type="text"
+            value={search}
+            onChange={(e) => setSearch(e.target.value)}
+            placeholder="Cari nama atau email (min. 3 karakter)..."
+            className="w-full bg-surface-container border border-surface-border rounded-xl pl-10 pr-4 py-2.5 text-sm text-white placeholder:text-slate-500 font-mono focus:outline-none focus:border-devfest-green"
+          />
+        </div>
+
+        {/* Filter Tab Horizontal */}
+        <div className="flex gap-2 overflow-x-auto pb-1 text-xs font-mono">
+          <button
+            onClick={() => setFilter('all')}
+            className={`px-3 py-1.5 rounded-lg border whitespace-nowrap transition-colors ${
+              filter === 'all'
+                ? 'bg-devfest-green text-black font-bold border-devfest-green'
+                : 'bg-surface-container text-slate-300 border-surface-border'
+            }`}
+          >
+            SEMUA ({total})
+          </button>
+          <button
+            onClick={() => setFilter('attended')}
+            className={`px-3 py-1.5 rounded-lg border whitespace-nowrap transition-colors ${
+              filter === 'attended'
+                ? 'bg-devfest-green text-black font-bold border-devfest-green'
+                : 'bg-surface-container text-slate-300 border-surface-border'
+            }`}
+          >
+            HADIR ({attendedCount})
+          </button>
+          <button
+            onClick={() => setFilter('not_attended')}
+            className={`px-3 py-1.5 rounded-lg border whitespace-nowrap transition-colors ${
+              filter === 'not_attended'
+                ? 'bg-devfest-green text-black font-bold border-devfest-green'
+                : 'bg-surface-container text-slate-300 border-surface-border'
+            }`}
+          >
+            BELUM HADIR ({notAttendedCount})
+          </button>
+        </div>
+
+        <div className="flex justify-between items-center text-[11px] font-mono text-slate-400 px-1">
+          <span>MENAMPILKAN {filtered.length} PESERTA</span>
+          <span className="text-devfest-green">■ LIVE SYNC</span>
+        </div>
+
+        {/* List of cards */}
+        <div className="space-y-2.5">
+          {filtered.map((item) => (
+            <div
+              key={item.id}
+              className="bg-surface-container border border-surface-border rounded-xl p-3.5 space-y-2"
+            >
+              <div className="flex items-start justify-between">
+                <div>
+                  <h4 className="font-display font-bold text-white text-base leading-tight">
+                    {item.full_name}
+                  </h4>
+                  <p className="text-xs text-slate-400 mt-0.5">
+                    {item.institution} • <span className="font-mono text-[11px]">{item.email}</span>
+                  </p>
+                </div>
+                <span
+                  className={`text-[10px] font-mono font-bold px-2 py-0.5 rounded border uppercase ${
+                    item.role === 'Speaker'
+                      ? 'bg-devfest-blue/15 text-devfest-blue border-devfest-blue/30'
+                      : item.role === 'Organizer'
+                      ? 'bg-purple-500/15 text-purple-400 border-purple-500/30'
+                      : item.role === 'Walk-In'
+                      ? 'bg-devfest-amber/15 text-devfest-amber border-devfest-amber/30'
+                      : 'bg-slate-700/30 text-slate-300 border-slate-600'
+                  }`}
+                >
+                  {item.role}
+                </span>
+              </div>
+
+              <div className="flex items-center justify-between pt-2 border-t border-surface-border/60">
+                {item.is_checked_in ? (
+                  <span className="inline-flex items-center gap-1.5 text-xs font-mono text-devfest-green">
+                    <CheckCircle className="w-3.5 h-3.5" />
+                    <span>HADIR • {item.checked_in_at}</span>
+                  </span>
+                ) : (
+                  <span className="inline-flex items-center gap-1.5 text-xs font-mono text-slate-400">
+                    <Clock className="w-3.5 h-3.5" />
+                    <span>BELUM HADIR</span>
+                  </span>
+                )}
+
+                <label className="flex items-center gap-2 text-xs font-mono text-slate-300 cursor-pointer select-none">
+                  <span>SWAG KIT</span>
+                  <input
+                    type="checkbox"
+                    checked={item.is_swag_claimed}
+                    onChange={() => toggleSwagClaim(item.id)}
+                    className="w-4 h-4 rounded accent-devfest-green cursor-pointer bg-surface-container-high border-surface-border"
+                  />
+                </label>
+              </div>
+            </div>
+          ))}
+        </div>
+      </main>
+    </div>
+  );
+};
+Layar 3: src/pages/WalkInPage.tsx (Registrasi On-Site)
+import React, { useState } from 'react';
+import { useCheckInStore, TShirtSize } from '../store/useCheckInStore';
+import { Header } from '../components/common/Header';
+import { UserPlus, QrCode, CheckCircle2 } from 'lucide-react';
+
+export const WalkInPage: React.FC = () => {
+  const { addWalkInParticipant } = useCheckInStore();
+  const [fullName, setFullName] = useState('');
+  const [email, setEmail] = useState('');
+  const [institution, setInstitution] = useState('');
+  const [tshirtSize, setTshirtSize] = useState<TShirtSize>('L');
+  const [autoCheckIn, setAutoCheckIn] = useState(true);
+  const [createdBadge, setCreatedBadge] = useState<any | null>(null);
+
+  const handleSubmit = (e: React.FormEvent) => {
+    e.preventDefault();
+    if (!fullName.trim() || !email.trim()) return;
+
+    const newParticipant = addWalkInParticipant({
+      full_name: fullName,
+      email,
+      institution,
+      tshirt_size: tshirtSize,
+      auto_checkin: autoCheckIn,
+    });
+
+    setCreatedBadge(newParticipant);
+    setFullName('');
+    setEmail('');
+    setInstitution('');
+  };
+
+  const sizes: TShirtSize[] = ['S', 'M', 'L', 'XL', 'XXL'];
+
+  return (
+    <div className="pb-24">
+      <Header subtitle="WALK-IN" />
+
+      <main className="p-4 space-y-4">
+        <div className="flex items-center justify-between">
+          <div>
+            <span className="text-[10px] font-mono text-devfest-green uppercase tracking-widest block">
+              ■ REGISTRASI KILAT
+            </span>
+            <h2 className="font-display font-bold text-xl text-white">Peserta Walk-In</h2>
+          </div>
+          <span className="text-xs font-mono px-2 py-1 bg-devfest-amber/15 text-devfest-amber border border-devfest-amber/30 rounded">
+            ⚡ ON-SITE / WALK-IN
+          </span>
+        </div>
+
+        <form onSubmit={handleSubmit} className="space-y-3 bg-surface-container border border-surface-border p-4 rounded-xl">
+          <div>
+            <label className="text-[11px] font-mono text-slate-300 uppercase block mb-1">
+              NAMA LENGKAP <span className="text-devfest-red">*</span>
+            </label>
+            <input
+              type="text"
+              required
+              value={fullName}
+              onChange={(e) => setFullName(e.target.value)}
+              placeholder="cth. Budi Santoso"
+              className="w-full bg-surface-container-high border border-surface-border rounded-lg px-3 py-2 text-sm text-white focus:outline-none focus:border-devfest-green font-mono"
+            />
+          </div>
+
+          <div>
+            <label className="text-[11px] font-mono text-slate-300 uppercase block mb-1">
+              ALAMAT EMAIL <span className="text-devfest-red">*</span>
+            </label>
+            <input
+              type="email"
+              required
+              value={email}
+              onChange={(e) => setEmail(e.target.value)}
+              placeholder="budi@komunitas.id"
+              className="w-full bg-surface-container-high border border-surface-border rounded-lg px-3 py-2 text-sm text-white focus:outline-none focus:border-devfest-green font-mono"
+            />
+          </div>
+
+          <div>
+            <label className="text-[11px] font-mono text-slate-300 uppercase block mb-1">
+              INSTITUSI / KOMUNITAS (OPSIONAL)
+            </label>
+            <input
+              type="text"
+              value={institution}
+              onChange={(e) => setInstitution(e.target.value)}
+              placeholder="cth. GDG Bogor / IPB University"
+              className="w-full bg-surface-container-high border border-surface-border rounded-lg px-3 py-2 text-sm text-white focus:outline-none focus:border-devfest-green font-mono"
+            />
+          </div>
+
+          <div>
+            <div className="flex justify-between items-center mb-1.5">
+              <label className="text-[11px] font-mono text-slate-300 uppercase">UKURAN KAUS / SWAG</label>
+              <span className="text-[11px] font-mono text-devfest-green">TERPILIH: {tshirtSize}</span>
+            </div>
+            <div className="grid grid-cols-5 gap-1.5">
+              {sizes.map((s) => (
+                <button
+                  key={s}
+                  type="button"
+                  onClick={() => setTshirtSize(s)}
+                  className={`py-2 rounded font-mono text-xs font-bold border transition-colors ${
+                    tshirtSize === s
+                      ? 'bg-devfest-green text-black border-devfest-green'
+                      : 'bg-surface-container-high text-slate-300 border-surface-border'
+                  }`}
+                >
+                  {s}
+                </button>
+              ))}
+            </div>
+          </div>
+
+          <div className="flex items-center justify-between p-2.5 bg-surface-container-high rounded-lg border border-surface-border">
+            <div>
+              <p className="text-xs font-sans font-semibold text-white">Langsung Tandai Hadir</p>
+              <p className="text-[10px] font-mono text-devfest-green">CHECK-IN + AMBIL SWAG</p>
+            </div>
+            <button
+              type="button"
+              onClick={() => setAutoCheckIn(!autoCheckIn)}
+              className={`w-11 h-6 rounded-full transition-colors relative p-0.5 ${
+                autoCheckIn ? 'bg-devfest-green' : 'bg-surface-border'
+              }`}
+            >
+              <span
+                className={`block w-5 h-5 rounded-full bg-white transition-transform ${
+                  autoCheckIn ? 'translate-x-5' : 'translate-x-0'
+                }`}
+              />
+            </button>
+          </div>
+
+          <button
+            type="submit"
+            className="w-full py-3 bg-devfest-green text-black font-display font-extrabold rounded-xl text-sm flex items-center justify-center gap-2 hover:bg-devfest-green/90 transition-transform active:scale-98"
+          >
+            <UserPlus className="w-4 h-4" />
+            <span>DAFTARKAN & TERBITKAN QR BADGE</span>
+          </button>
+        </form>
+
+        {createdBadge && (
+          <div className="bg-surface-container border border-devfest-green/40 p-4 rounded-xl space-y-3">
+            <div className="flex items-center justify-between">
+              <span className="text-xs font-mono text-devfest-green flex items-center gap-1">
+                <CheckCircle2 className="w-3.5 h-3.5" /> BADGE DITERBITKAN
+              </span>
+              <span className="text-[11px] font-mono bg-devfest-green/10 text-devfest-green px-2 py-0.5 rounded">
+                SIAP TERBIT
+              </span>
+            </div>
+
+            <div className="p-3 bg-surface-dim rounded-lg border border-surface-border flex items-center gap-4">
+              <div className="p-2 bg-white rounded-lg flex-shrink-0">
+                <QrCode className="w-16 h-16 text-black" />
+              </div>
+              <div>
+                <p className="text-[10px] font-mono text-slate-400">DEVFEST GDG BOGOR // WALK-IN</p>
+                <h4 className="font-display font-bold text-white text-base">{createdBadge.full_name}</h4>
+                <p className="font-mono text-xs text-devfest-green font-bold mt-1">{createdBadge.id}</p>
+                <p className="text-[11px] font-mono text-slate-400 mt-0.5">KAUS: {createdBadge.tshirt_size}</p>
+              </div>
+            </div>
+          </div>
+        )}
+      </main>
+    </div>
+  );
+};
+Layar 4: src/pages/DashboardPage.tsx (Analitik & Aksi Admin)
+import React from 'react';
+import { useCheckInStore } from '../store/useCheckInStore';
+import { Header } from '../components/common/Header';
+import { Users, CheckCircle, PieChart, Gift, Download, Upload } from 'lucide-react';
+
+export const DashboardPage: React.FC = () => {
+  const { participants } = useCheckInStore();
+
+  const totalRegistered = 450;
+  const totalAttended = participants.filter((p) => p.is_checked_in).length;
+  const attendanceRate = ((totalAttended / totalRegistered) * 100).toFixed(1);
+  const swagClaimed = participants.filter((p) => p.is_swag_claimed).length;
+
+  const hourlyStats = [
+    { hour: '07:00', count: 34, height: '30%' },
+    { hour: '08:00', count: 92, height: '80%' },
+    { hour: '09:00', count: 118, height: '100%', highlight: true },
+    { hour: '10:00', count: 48, height: '40%' },
+    { hour: '11:00', count: 20, height: '18%' },
+  ];
+
+  return (
+    <div className="pb-24">
+      <Header subtitle="DASBOR" />
+
+      <main className="p-4 space-y-4">
+        <div className="text-xs font-mono text-devfest-green flex items-center justify-between border-b border-surface-border pb-2">
+          <span>■ TELEMETRI LANGSUNG // DEVFEST</span>
+          <span className="text-slate-400">11:14 WIB</span>
+        </div>
+
+        {/* 4 Kartu KPI */}
+        <div className="grid grid-cols-2 gap-3">
+          <div className="bg-surface-container border border-surface-border p-3.5 rounded-xl">
+            <div className="flex items-center justify-between text-slate-400 text-xs font-mono">
+              <span>TOTAL TERDAFTAR</span>
+              <Users className="w-3.5 h-3.5" />
+            </div>
+            <div className="mt-2 font-display font-extrabold text-2xl text-white">
+              {totalRegistered} <span className="text-xs font-sans font-normal text-slate-400">pax</span>
+            </div>
+          </div>
+
+          <div className="bg-surface-container border border-surface-border p-3.5 rounded-xl">
+            <div className="flex items-center justify-between text-devfest-green text-xs font-mono">
+              <span>TOTAL HADIR</span>
+              <CheckCircle className="w-3.5 h-3.5" />
+            </div>
+            <div className="mt-2 font-display font-extrabold text-2xl text-devfest-green">
+              {totalAttended} <span className="text-xs font-mono text-devfest-green/80">+18/jam</span>
+            </div>
+          </div>
+
+          <div className="bg-surface-container border border-surface-border p-3.5 rounded-xl">
+            <div className="flex items-center justify-between text-slate-400 text-xs font-mono">
+              <span>PERSENTASE</span>
+              <PieChart className="w-3.5 h-3.5 text-devfest-blue" />
+            </div>
+            <div className="mt-2 font-display font-extrabold text-2xl text-white">
+              {attendanceRate}%
+            </div>
+          </div>
+
+          <div className="bg-surface-container border border-surface-border p-3.5 rounded-xl">
+            <div className="flex items-center justify-between text-slate-400 text-xs font-mono">
+              <span>SWAG KITS</span>
+              <Gift className="w-3.5 h-3.5 text-devfest-amber" />
+            </div>
+            <div className="mt-2 font-display font-extrabold text-2xl text-devfest-amber">
+              {swagClaimed} <span className="text-xs font-mono text-slate-400">95.5%</span>
+            </div>
+          </div>
+        </div>
+
+        {/* Grafik Kedatangan per Jam */}
+        <div className="bg-surface-container border border-surface-border p-4 rounded-xl space-y-3">
+          <div className="flex justify-between items-center">
+            <div>
+              <h3 className="font-display font-bold text-white text-sm">Distribusi Kedatangan</h3>
+              <p className="text-[11px] font-mono text-slate-400">07:00 - 11:00 WIB</p>
+            </div>
+            <span className="font-mono text-xs text-devfest-green bg-devfest-green/10 px-2 py-0.5 rounded">
+              09:00: 118 PAX
+            </span>
+          </div>
+
+          <div className="h-32 flex items-end justify-between pt-6 px-2 gap-2">
+            {hourlyStats.map((item) => (
+              <div key={item.hour} className="flex-1 flex flex-col items-center gap-1.5 h-full justify-end">
+                <span className="font-mono text-[10px] text-slate-300">{item.count}</span>
+                <div
+                  style={{ height: item.height }}
+                  className={`w-full rounded-t transition-all ${
+                    item.highlight ? 'bg-devfest-green' : 'bg-devfest-green/40 hover:bg-devfest-green/60'
+                  }`}
+                />
+                <span className="font-mono text-[10px] text-slate-400">{item.hour}</span>
+              </div>
+            ))}
+          </div>
+        </div>
+
+        {/* Tombol Ekspor & Impor Admin */}
+        <div className="bg-surface-container border border-surface-border p-4 rounded-xl space-y-2">
+          <div className="flex justify-between text-xs font-mono text-slate-400 mb-1">
+            <span>AKSI ADMIN</span>
+            <span>SINKRONISASI DATA</span>
+          </div>
+
+          <button
+            onClick={() => alert('Mengunduh laporan presensi CSV...')}
+            className="w-full py-2.5 bg-devfest-green text-black font-mono font-bold text-xs rounded-lg flex items-center justify-center gap-2 hover:bg-devfest-green/90 transition-colors"
+          >
+            <Download className="w-4 h-4" />
+            <span>EKSPOR LAPORAN (.CSV / .XLSX)</span>
+          </button>
+
+          <button
+            onClick={() => alert('Buka dialog unggah master CSV peserta')}
+            className="w-full py-2.5 bg-surface-container-high border border-surface-border text-slate-200 font-mono text-xs rounded-lg flex items-center justify-center gap-2 hover:bg-surface-border transition-colors"
+          >
+            <Upload className="w-4 h-4" />
+            <span>IMPOR MASTER CSV</span>
+          </button>
+        </div>
+      </main>
+    </div>
+  );
+};
+6. Container Utama: src/App.tsx & src/main.tsx
+src/App.tsx:
+
+import React from 'react';
+import { useCheckInStore } from './store/useCheckInStore';
+import { ScanPage } from './pages/ScanPage';
+import { ParticipantsPage } from './pages/ParticipantsPage';
+import { WalkInPage } from './pages/WalkInPage';
+import { DashboardPage } from './pages/DashboardPage';
+import { BottomNav } from './components/common/BottomNav';
+
+export const App: React.FC = () => {
+  const { activeTab } = useCheckInStore();
+
+  return (
+    <div className="min-h-screen bg-surface text-slate-100 flex justify-center">
+      {/* Frame Mobile 390px - 430px */}
+      <div className="w-full max-w-md min-h-screen bg-surface border-x border-surface-border/40 relative shadow-2xl">
+        {activeTab === 'scan' && <ScanPage />}
+        {activeTab === 'participants' && <ParticipantsPage />}
+        {activeTab === 'walkin' && <WalkInPage />}
+        {activeTab === 'dashboard' && <DashboardPage />}
+
+        <BottomNav />
+      </div>
+    </div>
+  );
+};
+
+export default App;
+src/main.tsx:
+
+import React from 'react';
+import ReactDOM from 'react-dom/client';
+import App from './App.tsx';
+import './index.css';
+
+ReactDOM.createRoot(document.getElementById('root')!).render(
+  <React.StrictMode>
+    <App />
+  </React.StrictMode>
+);
+⚡ Cara Menjalankan:
+# 1. Pasang dependensi
+npm install zustand lucide-react clsx tailwind-merge
+npm install -D tailwindcss postcss autoprefixer
+
+# 2. Jalankan server lokal
+npm run dev
+Dokumen ini juga tersimpan aman di Canvas proyek Anda (Frontend React-Tailwind Boilerplate — DevFest GDG Bogor Check-In).

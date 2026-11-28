@@ -1,0 +1,6 @@
+{
+  "name": "GDG Bogor DevFest Check-In",
+  "description": "Sistem pendataan, pemindaian QR code, dan check-in peserta DevFest GDG Bogor di Google Lounge.",
+  "requestFramePermissions": ["camera"],
+  "majorCapabilities": []
+}
